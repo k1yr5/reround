@@ -5,7 +5,9 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+from reround.checkpoint import github_range, list_saved, resolve, save
 from reround.core import Git, ReviewError, compare, parse
 from reround.demo import demo
 from reround.report import render_html
@@ -63,6 +65,27 @@ class IntegrationTests(unittest.TestCase):
                 self.assertEqual(row["status"], status)
                 self.assertIn("+checked in", row["patch"])
             self.assertEqual(path.read_text(encoding="utf-8"), "local edit\n")
+            self.assertEqual(save(git, "pr-42-v1", "HEAD~..HEAD"), tuple(git.resolve_range("HEAD~..HEAD").split("..")))
+            self.assertEqual(list_saved(git), ["pr-42-v1"])
+            original = git.resolve_range(resolve("@pr-42-v1"))
+            with self.assertRaisesRegex(ReviewError, "already exists"):
+                save(git, "pr-42-v1", "HEAD..HEAD")
+            self.assertEqual(git.resolve_range(resolve("@pr-42-v1")), original)
+
+    def test_github_lookup_reads_current_ids_only(self):
+        base, head = "a" * 40, "b" * 40
+        with patch("reround.checkpoint.subprocess.run") as run, patch.object(Git, "resolve_range") as local:
+            run.return_value = subprocess.CompletedProcess([], 0, json.dumps({"baseRefOid": base, "headRefOid": head}).encode(), b"")
+            self.assertEqual(github_range(Git("."), "friend/project", "42"), f"{base}..{head}")
+            self.assertEqual(run.call_args.args[0], ["gh", "pr", "view", "42", "--repo", "github.com/friend/project", "--json", "baseRefOid,headRefOid"])
+            local.side_effect = ReviewError("missing")
+            with self.assertRaisesRegex(ReviewError, "refs/pull/42/head"):
+                github_range(Git("."), "friend/project", "42")
+
+    def test_invalid_checkpoint_names_are_rejected(self):
+        for name in ("@other/pr", "@../bad", "@", "@UPPER"):
+            with self.subTest(name=name), self.assertRaises(ReviewError):
+                resolve(name)
 
     def test_invalid_ranges(self):
         for ref in ("main...topic", "main..", "..HEAD", "--help"):

@@ -11,7 +11,7 @@
 <body>
   <a class="skip" href="#workbench">Skip to comparison</a>
   <header class="bar"><div class="shell bar-inner">
-    <a class="brand" href="#top"><span class="mark" aria-hidden="true">↶</span> reround<span class="edition">/ 01</span></a>
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true">↶</span> reround<span class="edition">/ 02</span></a>
     <a class="source" href="https://github.com/k1yr5/reround">GitHub <span aria-hidden="true">↗</span></a>
   </div></header>
   <main class="shell" id="top">
@@ -20,6 +20,7 @@
         <p class="eyebrow"><span></span> PATCH SERIES REVIEW</p>
         <h1 id="headline">Pick up where<br>you <em>left off.</em></h1>
         <p class="lede">See which patches actually changed between review rounds, even when the base commit moved.</p>
+        <a class="hero-link" href="#workbench">Inspect the changes <span aria-hidden="true">↓</span></a>
       </div>
       <svg class="art" viewBox="0 0 400 205" role="img" aria-label="Two patch series with matching and edited commits connected across rounds">
         <defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#c9c1ad"/></pattern></defs>
@@ -40,15 +41,18 @@
         <button class="button secondary" id="download" type="button">↓ Summary .md</button>
       </div>
       <div class="ranges"><div><span>PREVIOUS RANGE</span><code id="old"></code></div><b aria-hidden="true">→</b><div><span>PROPOSED RANGE</span><code id="new"></code></div></div>
+      <div class="overview"><div class="cards" id="cards" role="group" aria-label="Patch counts and filters"></div>
+        <div class="progress-box"><label for="review-progress">Review progress <span id="progress-label"></span></label><progress id="review-progress" max="1" value="0"></progress></div></div>
       <div class="board">
         <section class="rail" aria-label="Patch series">
           <div class="rail-head"><span>PATCH SERIES</span><span id="count" aria-live="polite"></span></div>
           <div class="filters" id="filters" role="group" aria-label="Filter patches"></div>
+          <label class="search-label" for="search">Find a patch</label><input id="search" type="search" placeholder="Search subject or commit ID">
           <ol class="patches" id="patches"></ol>
         </section>
         <section class="detail" id="detail" aria-label="Selected patch"></section>
       </div>
-      <p class="fine">Based on Git’s patch matching. Merge commits are excluded, and a suggested pairing still needs reviewer judgment.</p>
+      <p class="fine">Use ↑ / ↓ in the patch list to navigate. Checkmarks last until you close or reload this report. Pairings come from Git; merge commits are excluded.</p>
     </section>
   </main>
   <footer class="shell footer"><span>REROUND / OFFLINE REVIEW</span><span id="git-version"></span></footer>

@@ -8,6 +8,7 @@
   };
   const reviewed = new Set();
   let filter = 'all';
+  let search = '';
   let selected = report.rows.findIndex(row => row.status === 'edited');
   if (selected < 0 && report.rows.length) selected = 0;
 
@@ -22,11 +23,19 @@
     return patch ? `#${patch.position} / ${patch.sha}` : '—';
   }
 
+  function visibleRows() {
+    return report.rows.map((row, index) => ({row, index})).filter(({row, index}) =>
+      (filter === 'all' || filter === row.status || (filter === 'todo' && !reviewed.has(index))) &&
+      (!search || `${row.subject} ${row.old?.sha ?? ''} ${row.new?.sha ?? ''}`.toLowerCase().includes(search)));
+  }
+
   function drawList(focusIndex) {
-    const visible = report.rows.map((row, index) => ({ row, index }))
-      .filter(({row}) => filter === 'all' || filter === row.status);
+    const visible = visibleRows();
     if (!visible.some(({index}) => index === selected)) selected = visible[0]?.index ?? -1;
     get('count').textContent = `${visible.length}/${report.rows.length} · ${reviewed.size} done`;
+    get('progress-label').textContent = `${reviewed.size} / ${report.rows.length}`;
+    get('review-progress').max = report.rows.length || 1;
+    get('review-progress').value = reviewed.size;
     const entries = visible.map(({row, index}) => {
       const li = make('li');
       const button = make('button', 'patch');
@@ -41,6 +50,16 @@
       button.addEventListener('click', () => {
         selected = index;
         drawList(index);
+        drawDetail();
+      });
+      button.addEventListener('keydown', event => {
+        if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+        event.preventDefault();
+        const offset = event.key === 'ArrowUp' ? -1 : 1;
+        const next = visible[visible.findIndex(entry => entry.index === index) + offset];
+        if (!next) return;
+        selected = next.index;
+        drawList(selected);
         drawDetail();
       });
       li.append(button);
@@ -112,6 +131,10 @@
       if (review.checked) reviewed.add(selected);
       else reviewed.delete(selected);
       drawList();
+      if (filter === 'todo') {
+        drawDetail();
+        (get('detail').querySelector('input') || get('filters').querySelector('[aria-pressed="true"]')).focus();
+      }
     });
     label.append(review, ' Mark reviewed');
     head.append(title, label);
@@ -154,19 +177,39 @@
     get(side).textContent = report[side].label;
     get(side).title = report[side].range;
   }
-  const filters = [['all', 'All'], ...Object.entries(states).map(([key, value]) => [key, value.label])];
+  function setFilter(key) {
+    filter = key;
+    for (const item of document.querySelectorAll('[data-filter]')) {
+      item.setAttribute('aria-pressed', String(item.dataset.filter === filter));
+    }
+    drawList();
+    drawDetail();
+  }
+  const filters = [['all', 'All patches'], ['todo', 'Unreviewed']];
   for (const [key, label] of filters) {
     const button = make('button', 'filter', label);
     button.type = 'button';
+    button.dataset.filter = key;
     button.setAttribute('aria-pressed', String(key === filter));
-    button.addEventListener('click', () => {
-      filter = key;
-      for (const item of get('filters').children) item.setAttribute('aria-pressed', String(item === button));
-      drawList();
-      drawDetail();
-    });
+    button.addEventListener('click', () => setFilter(key));
     get('filters').append(button);
   }
+  for (const key of ['edited', 'added', 'removed', 'same']) {
+    const button = make('button', 'stat');
+    button.type = 'button';
+    button.dataset.filter = key;
+    button.setAttribute('aria-pressed', 'false');
+    button.append(make('span', `icon ${key}`, states[key].symbol),
+      make('strong', '', report.rows.filter(row => row.status === key).length),
+      make('span', 'stat-label', states[key].label));
+    button.addEventListener('click', () => setFilter(filter === key ? 'all' : key));
+    get('cards').append(button);
+  }
+  get('search').addEventListener('input', event => {
+    search = event.target.value.trim().toLowerCase();
+    drawList();
+    drawDetail();
+  });
   get('download').addEventListener('click', downloadSummary);
   drawList();
   drawDetail();

@@ -59,12 +59,13 @@ class Git:
         self.env = {**os.environ, "LC_ALL": "C", "GIT_OPTIONAL_LOCKS": "0",
                     "GIT_NO_LAZY_FETCH": "1", "GIT_NO_REPLACE_OBJECTS": "1"}
 
-    def run(self, *args):
+    def run(self, *args, input_text=None):
         try:
             result = subprocess.run(
                 ["git", "--no-pager", "-c", "core.abbrev=12", "-c", "i18n.logOutputEncoding=UTF-8",
                  "-c", "diff.renames=false", "-c", "diff.noprefix=false", "-C", str(self.path), *args],
-                env=self.env, stdin=subprocess.DEVNULL, capture_output=True, timeout=45, check=False,
+                env=self.env, capture_output=True, timeout=45, check=False,
+                **({"stdin": subprocess.DEVNULL} if input_text is None else {"input": input_text.encode("ascii")}),
             )
         except FileNotFoundError as exc:
             raise ReviewError("Git is required and must be on PATH.") from exc

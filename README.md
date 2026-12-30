@@ -20,7 +20,22 @@ python -m reround demo -o review.html
 
 Open `review.html` in a browser. The demo builds real commits in a temporary repository. The base moves, a retry limit changes from **3 to 5**, and another commit is added. Try the Edited filter and export a Markdown review checklist.
 
-To use `reround` outside the checkout, install the wheel from the release with `python -m pip install reround_git-0.1.0-py3-none-any.whl`, or install from source with `python -m pip install .`. There are no Python runtime dependencies.
+To use `reround` outside the checkout, install the wheel from the release with `python -m pip install reround_git-0.2.0-py3-none-any.whl`, or install from source with `python -m pip install .`. There are no Python runtime dependencies.
+
+## Save a review before the next force-push
+
+Fetch the PR's base and head into your local clone, then save the current round. After the author pushes, fetch again and save the new round:
+
+```sh
+reround save pr-42-v1 42 --github owner/repo
+# After the update, fetch the PR's base branch and head again.
+reround save pr-42-v2 42 --github owner/repo
+reround review @pr-42-v1 @pr-42-v2 --title "PR #42 / round 2" -o review.html
+```
+
+For example, `git fetch origin main refs/pull/42/head` fetches a PR targeting `main` when `origin` points at the base repository. GitHub mode uses your existing `gh` authentication to read the current base and head commit IDs. It requires the corresponding objects and history in your local clone; it doesn't fetch or post to GitHub. For a local branch, use `reround save NAME BASE..TIP`. `reround list` shows saved checkpoints.
+
+Each checkpoint keeps both commits reachable in `refs/reround/` even if the branch moves. Existing checkpoints cannot be overwritten, and ordinary branch pushes leave them local. Avoid `git push --mirror` if you want them to stay private.
 
 ## Compare your own review rounds
 
@@ -45,7 +60,7 @@ If the old tip isn't saved, look for it in a local reflog before it expires. Rer
 | Edited | Git matched related patches. In the side-by-side view, the first diff layer is the color; any leading `+`/`-` in the cell belongs to the patch itself. |
 | Added / Removed | Git did not pair the commit. The report includes its local patch. Dropped, squashed, or substantially revised patches can also appear unpaired. |
 
-Review ticks are session-only. Download the Markdown checklist before closing the tab if you want to keep them. The HTML includes commit subjects and source changes; share it with the same care as the underlying diff. There is no server, account, telemetry, or automatic upload.
+Click a status card to filter patches; search by subject or displayed commit ID. The arrow keys move through patches when the list has focus. The Unreviewed filter and progress bar help finish a round. Review ticks are session-only; download the Markdown checklist before closing the tab. The HTML includes commit subjects and source changes, so share it with the same care as the diff. The report runs offline and sends no telemetry.
 
 ## How it compares
 
