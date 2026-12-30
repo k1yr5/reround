@@ -1,0 +1,62 @@
+# Reround
+
+**Pick up where you left off after a rebase.**
+
+When both the branch and its base move, a diff between the two tips can show upstream work you never needed to review. Reround compares the **two patch series** and gives you one interactive HTML file: see which patches stayed the same, inspect edits side by side, and mark what you've reviewed.
+
+[**Try the interactive demo**](https://k1yr5.github.io/reround/) · [Download the release](https://github.com/k1yr5/reround/releases/latest) · [MIT](LICENSE)
+
+[![CI](https://github.com/k1yr5/reround/actions/workflows/ci.yml/badge.svg)](https://github.com/k1yr5/reround/actions/workflows/ci.yml)
+
+[![Reround showing an edited retry policy, with the old and new versions side by side](docs/preview.png)](https://k1yr5.github.io/reround/)
+
+## Try it
+
+From a checkout, with Python 3.10+ and Git 2.30+ on `PATH`:
+
+```sh
+python -m reround demo -o review.html
+```
+
+Open `review.html` in a browser. The demo builds real commits in a temporary repository. The base moves, a retry limit changes from **3 to 5**, and another commit is added. Try the Edited filter and export a Markdown review checklist.
+
+To use `reround` outside the checkout, install the wheel from the release with `python -m pip install reround_git-0.1.0-py3-none-any.whl`, or install from source with `python -m pip install .`. There are no Python runtime dependencies.
+
+## Compare your own review rounds
+
+```sh
+reround review reviewed-base..reviewed-tip proposed-base..proposed-tip -o review.html
+```
+
+Each range must be available locally. Use the base that was appropriate to **that** round, not today's main branch for both. For example, these commands use two snapshots you've already saved as `review-v1` and `review-v2`:
+
+```sh
+git merge-base main review-v1
+git merge-base main review-v2
+# Substitute the two printed hashes for BASE_V1 and BASE_V2 below.
+reround review BASE_V1..review-v1 BASE_V2..review-v2 -o review.html
+```
+
+If the old tip isn't saved, look for it in a local reflog before it expires. Reround can't reconstruct objects that aren't in the repository. `--repo PATH` selects a checkout, and `--title "Checkout PR / round 2"` names your report. `--format text` gives a terminal summary; `--format json` gives a versioned snapshot with the interdiff and unpaired patches. Output goes to stdout by default; `-o` never overwrites an existing file.
+
+| Label | How to read it |
+| --- | --- |
+| Same | Git matched the same patch; rebasing can still give it a new commit ID. |
+| Edited | Git matched related patches. In the side-by-side view, the first diff layer is the color; any leading `+`/`-` in the cell belongs to the patch itself. |
+| Added / Removed | Git did not pair the commit. The report includes its local patch. Dropped, squashed, or substantially revised patches can also appear unpaired. |
+
+Review ticks are session-only. Download the Markdown checklist before closing the tab if you want to keep them. The HTML includes commit subjects and source changes; share it with the same care as the underlying diff. There is no server, account, telemetry, or automatic upload.
+
+## How it compares
+
+[Git range-diff](https://git-scm.com/docs/git-range-diff) does the matching. Reround is useful when you want an offline interface or a portable artifact; for a terminal-only workflow, `git range-diff old-base..old-tip new-base..new-tip` already performs the comparison. [gh-post-range-diff](https://github.com/svenvanheugten/gh-post-range-diff) covers the separate case of posting a report on force-push events.
+
+- Pairing is heuristic, not proof of equivalent behavior. Use `--creation-factor N` to adjust pairing; larger values favor matching (default `60`). Merge commits are excluded.
+- Up to 100 non-merge commits per side. The interdiff and the combined unpaired patch text each have a 4 MiB output cap. Binary content is described by Git, not embedded.
+- Exit `0` means the report was generated, even if there are edits; `2` means input, Git, or output failed.
+
+## Develop
+
+```sh
+python -m unittest discover -s tests -v
+```

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reround-git"
+version = "0.1.0"
+description = "Review what actually changed after a Git rebase or force-push."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+reround = "reround.cli:main"
+
+[project.urls]
+Repository = "https://github.com/k1yr5/reround"
+Demo = "https://k1yr5.github.io/reround/"
+
+[tool.setuptools]
+packages = ["reround"]
+
+[tool.setuptools.package-data]
+reround = ["web/*.html", "web/*.css", "web/*.js"]
