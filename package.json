@@ -1,0 +1,12 @@
+{
+  "name": "reround-report-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild ui/app.js --bundle --format=iife --target=es2020 --minify --legal-comments=inline --outfile=reround/web/app.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "motion": "15.0.3"
+  }
+}

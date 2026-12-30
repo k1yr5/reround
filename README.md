@@ -20,7 +20,7 @@ python -m reround demo -o review.html
 
 Open `review.html` in a browser. The demo builds real commits in a temporary repository. The base moves, a retry limit changes from **3 to 5**, and another commit is added. Try the Edited filter and export a Markdown review checklist.
 
-To use `reround` outside the checkout, install the wheel from the release with `python -m pip install reround_git-0.2.0-py3-none-any.whl`, or install from source with `python -m pip install .`. There are no Python runtime dependencies.
+To use `reround` outside the checkout, install the wheel from the release with `python -m pip install reround_git-0.3.0-py3-none-any.whl`, or install from source with `python -m pip install .`. There are no Python runtime dependencies.
 
 ## Save a review before the next force-push
 
@@ -60,7 +60,7 @@ If the old tip isn't saved, look for it in a local reflog before it expires. Rer
 | Edited | Git matched related patches. In the side-by-side view, the first diff layer is the color; any leading `+`/`-` in the cell belongs to the patch itself. |
 | Added / Removed | Git did not pair the commit. The report includes its local patch. Dropped, squashed, or substantially revised patches can also appear unpaired. |
 
-Click a status card to filter patches; search by subject or displayed commit ID. The arrow keys move through patches when the list has focus. The Unreviewed filter and progress bar help finish a round. Review ticks are session-only; download the Markdown checklist before closing the tab. The HTML includes commit subjects and source changes, so share it with the same care as the diff. The report runs offline and sends no telemetry.
+Select a commit in the patch map to jump to its comparison. Click a status card to filter patches, or press `/` to search by subject or displayed commit ID. The arrow keys move through patches when the list has focus. The Unreviewed filter and progress bar help finish a round. Review ticks are session-only; download the Markdown checklist before closing the tab. The HTML includes commit subjects and source changes, so share it with the same care as the diff. The report runs offline, respects the browser's reduced-motion preference, and sends no telemetry.
 
 ## How it compares
 
@@ -75,3 +75,5 @@ Click a status card to filter patches; search by subject or displayed commit ID.
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+If you edit `ui/app.js`, run `npm ci` and `npm run build` to rebuild the bundled controller, then commit it. The report embeds [Motion](https://motion.dev/) (formerly Framer Motion) and its [MIT notice](reround/web/motion-license.txt). End users don't need Node, React, or a CDN.

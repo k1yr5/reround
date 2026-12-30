@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reround-git"
-version = "0.2.0"
+version = "0.3.0"
 description = "Review what actually changed after a Git rebase or force-push."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,4 +23,4 @@ Demo = "https://k1yr5.github.io/reround/"
 packages = ["reround"]
 
 [tool.setuptools.package-data]
-reround = ["web/*.html", "web/*.css", "web/*.js"]
+reround = ["web/*.html", "web/*.css", "web/*.js", "web/*.txt"]
